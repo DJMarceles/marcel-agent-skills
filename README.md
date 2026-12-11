@@ -10,22 +10,33 @@ Selecteer een playlist en geef de gewenste tracknummers op. De assistent opent p
 
 **For DJs using English menus.** Ask “Make tracks 20 through 28 of my open rekordbox playlist available offline in Dropbox on this Mac.” The skill matches the selected audio file and mix, then verifies each download in Finder.
 
+## Een dj-playlist voorbereiden
+
+| Skill | Wat je kunt vragen | Download voor Claude |
+| --- | --- | --- |
+| [Op Camelot-volgorde zetten](skills/dj-camelot-volgorde/SKILL.md) | “Zet deze Beatport- of rekordbox-playlist van 1 naar 12 en geef me de tracklijst met de Camelot-code achter elke titel.” | [Camelot-ZIP](https://github.com/DJMarceles/marcel-agent-skills/releases/download/dj-playlist-skills-v1.0.0/dj-camelot-volgorde.zip) |
+| [Hotcues A–D plaatsen](skills/rekordbox-hot-cues/SKILL.md) | “Vul de lege hotcues in. A op de eerste break, B op de eerste drop na A, C op de laatste drop en D bij het begin van de laatste 32 beats.” | [Hotcues-ZIP](https://github.com/DJMarceles/marcel-agent-skills/releases/download/dj-playlist-skills-v1.0.0/rekordbox-hot-cues.zip) |
+| [Energy per track toevoegen](skills/rekordbox-energy-tags/SKILL.md) | “Geef elke track een energiescore van 1–10 in de aparte My Tag Energy. Laat de cues en de volgorde staan.” | [Energy-ZIP](https://github.com/DJMarceles/marcel-agent-skills/releases/download/dj-playlist-skills-v1.0.0/rekordbox-energy-tags.zip) |
+
+Je kunt de drie opdrachten combineren of er één kiezen. Voor alleen een lijst met Camelot-codes volstaat de tracklijst met toonsoorten. Om wijzigingen op te slaan heeft de assistent toegang nodig tot de bedoelde Beatport-playlist of de Mac met de rekordbox-bibliotheek.
+
 ## Gebruiken in je assistent
 
-**Claude Chat of Cowork.** Download de ZIP via de link hierboven. Open **Customize → Skills → + → Create skill → Upload a skill**, upload de ZIP en zet de skill aan. Kies voor de uitvoering een sessie die de apps op je Mac kan bedienen. [Claude-installatiegids](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+**Claude Chat of Cowork.** Download de ZIP van de gewenste skill. Open **Customize → Skills → + → Create skill → Upload a skill**, upload de ZIP en zet de skill aan. Kies voor de uitvoering een sessie die de apps op je Mac kan bedienen. [Claude-installatiegids](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
 
 **Claude Code en Codex op de Mac.** Onderstaande commando’s koppelen dezelfde skill aan beide assistenten. Voer ze eenmalig uit vanuit de map waarin je deze verzameling wilt bewaren. Heb je de repository al gekloond, begin dan bij `cd marcel-agent-skills`.
 
 ```sh
 git clone https://github.com/DJMarceles/marcel-agent-skills.git
 cd marcel-agent-skills
+# Kies de naam van de gewenste skillmap onder skills/
 skill=rekordbox-offline-tracks
 mkdir -p "$HOME/.agents/skills" "$HOME/.claude/skills"
 ln -s "$PWD/skills/$skill" "$HOME/.agents/skills/$skill"
 ln -s "$PWD/skills/$skill" "$HOME/.claude/skills/$skill"
 ```
 
-In een nieuwe sessie kun je de skill in Codex oproepen met `$rekordbox-offline-tracks` en in Claude Code met `/rekordbox-offline-tracks`. Een `git pull --ff-only` in de repository werkt beide lokale koppelingen bij. [Codex-skills](https://developers.openai.com/codex/skills/) · [Claude Code-skills](https://code.claude.com/docs/en/skills)
+Herhaal de koppeling voor elke gewenste skillnaam. In een nieuwe sessie roep je bijvoorbeeld de Camelot-skill op met `$dj-camelot-volgorde` in Codex of `/dj-camelot-volgorde` in Claude Code. Een `git pull --ff-only` in de repository werkt beide lokale koppelingen bij. [Codex-skills](https://developers.openai.com/codex/skills/) · [Claude Code-skills](https://code.claude.com/docs/en/skills)
 
 **Andere assistenten.** Importeer de skillmap als je assistent Agent Skills ondersteunt. Je kunt ook het bestand `SKILL.md` als werkinstructie meegeven en de playlist en tracknummers erbij noemen. De computerbediening komt van de assistent.
 
