@@ -20,6 +20,12 @@ Selecteer een playlist en geef de gewenste tracknummers op. De assistent opent p
 
 Je kunt de drie opdrachten combineren of er één kiezen. Voor alleen een lijst met Camelot-codes volstaat de tracklijst met toonsoorten. Om wijzigingen op te slaan heeft de assistent toegang nodig tot de bedoelde Beatport-playlist of de Mac met de rekordbox-bibliotheek.
 
+## Welke tracks uit mijn playlist moet ik nog kopen?
+
+De aankoopcheck vergelijkt de exacte mix uit je Beatport-playlist met je muziekbestanden, Dropbox, eerdere Beatport-aankopen en gratis promos in Inflyte en de Promo Locker. Je krijgt per track een vindplaats of koopadvies. Als een versie of bron nog gecontroleerd moet worden, zie je dat bij de track. [Bekijk de skill](skills/dj-aankoopcheck/SKILL.md) · [Download de skill voor Claude](https://github.com/DJMarceles/marcel-agent-skills/releases/download/dj-aankoopcheck-v1.0.0/dj-aankoopcheck.zip)
+
+> Controleer mijn Beatport-playlist. Welke mixes heb ik al in Dropbox, welke kan ik gratis via Inflyte ophalen en welke moet ik nog kopen?
+
 ## Gebruiken in je assistent
 
 **Claude Chat of Cowork.** Download de ZIP van de gewenste skill. Open **Customize → Skills → + → Create skill → Upload a skill**, upload de ZIP en zet de skill aan. Kies voor de uitvoering een sessie die de apps op je Mac kan bedienen. [Claude-installatiegids](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
