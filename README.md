@@ -15,7 +15,7 @@ Selecteer een playlist en geef de gewenste tracknummers op. De assistent opent p
 | Skill | Wat je kunt vragen | Download voor Claude |
 | --- | --- | --- |
 | [Op Camelot-volgorde zetten](skills/dj-camelot-volgorde/SKILL.md) | “Zet deze Beatport- of rekordbox-playlist van 1 naar 12 en geef me de tracklijst met de Camelot-code achter elke titel.” | [Camelot-ZIP](https://github.com/DJMarceles/marcel-agent-skills/releases/download/dj-playlist-skills-v1.0.0/dj-camelot-volgorde.zip) |
-| [Hotcues A–D plaatsen](skills/rekordbox-hot-cues/SKILL.md) | “Vul de lege hotcues in. A op de eerste break, B op de eerste drop na A, C op de laatste drop en D bij het begin van de laatste 32 beats.” | [Hotcues-ZIP](https://github.com/DJMarceles/marcel-agent-skills/releases/download/dj-playlist-skills-v1.0.0/rekordbox-hot-cues.zip) |
+| [Hotcues A–D plaatsen](skills/rekordbox-hot-cues/SKILL.md) | “Vul de lege hotcues in. A op de eerste break, B op de eerste drop na A, C op de laatste drop en D precies 64 beats na het begin van die laatste drop.” | [Hotcues-ZIP](https://github.com/DJMarceles/marcel-agent-skills/releases/download/rekordbox-hot-cues-v1.1.0/rekordbox-hot-cues.zip) |
 | [Energy per track toevoegen](skills/rekordbox-energy-tags/SKILL.md) | “Geef elke track een energiescore van 1–10 in de aparte My Tag Energy. Laat de cues en de volgorde staan.” | [Energy-ZIP](https://github.com/DJMarceles/marcel-agent-skills/releases/download/dj-playlist-skills-v1.0.0/rekordbox-energy-tags.zip) |
 
 Je kunt de drie opdrachten combineren of er één kiezen. Voor alleen een lijst met Camelot-codes volstaat de tracklijst met toonsoorten. Om wijzigingen op te slaan heeft de assistent toegang nodig tot de bedoelde Beatport-playlist of de Mac met de rekordbox-bibliotheek.

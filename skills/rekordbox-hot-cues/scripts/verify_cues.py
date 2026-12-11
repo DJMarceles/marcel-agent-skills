@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Vergelijk twee echte rekordbox-XML-exports met een lokaal cueplan. Leest alleen."""
 import argparse
+from bisect import bisect_right
 from collections import Counter, defaultdict
 from decimal import Decimal, InvalidOperation
 import json
@@ -11,11 +12,20 @@ import xml.etree.ElementTree as ET
 
 SCHEMA = """Planvoorbeeld (de ID komt uit de referentie-export):
 {"playlist": ["Map", "Set"], "whole_playlist": true,
- "tracks": [{"id": "123", "pads": {"A": 10.25, "B": 32.5, "C": 32.5, "D": 96.0}}]}
+ "tracks": [{"id": "123", "pads": {"A": 10.25, "B": 32.5, "C": 32.5, "D": 64.5}}]}
 Neem bij whole_playlist=true elke unieke track op. Geef bij een selectie false op.
 Gebruik numerieke seconden vanaf het trackbegin. Vermeld alleen concreet geplande
 pads. Bestaande pads worden automatisch bewaakt. Voeg aan een track uitsluitend
 bij expliciete opdracht bijvoorbeeld "replace_existing": ["B"] toe.
+In dit voorbeeld is het tempo vanaf C constant 120 BPM. De eerste beat van de
+laatste drop is tel nul; een nieuwe of vervangen D volgt 64 lokale gridbeats later.
+C levert het anker als deze cue de gecontroleerde eerste beat van de laatste
+drop markeert. Voor D zonder bruikbare C geef je de gecontroleerde tijd op
+in hetzelfde trackobject, bijvoorbeeld "last_drop_s": 32.5. Een behouden C
+mag elders staan. Bij een nieuwe of vervangen C moeten beide overeenkomen.
+Gebruik "duration_s" voor de precieze bestandsduur als TotalTime ontbreekt of
+het eindpunt dicht bij de afgeronde XML-duur ligt. Een cue moet vóór het einde
+van het audiobestand liggen. XML controleert de rekensom, niet de muzikale keuze.
 Gebruik twee volledige collectie-exports inclusief de gekozen playlist. Ook bij
 een selectie worden alle geëxporteerde tracks op nevenwijzigingen getoetst.
 """
@@ -112,6 +122,68 @@ def order_errors(prior, expected, actual, replace, label):
             errors.append(f"{label}: plan gebruikt dezelfde drop voor B en C, export toont verschillende posities")
     return errors
 
+def after_64(track, drop, tolerance):
+    """Tel vanaf de dichtstbijzijnde geverifieerde gridbeat; ankers hebben XML-afronding."""
+    grid = sorted((seconds(t.attrib["Inizio"]), float(t.attrib["Bpm"])) for t in track.findall("TEMPO"))
+    require(grid and all(math.isfinite(bpm) and bpm > 0 for _, bpm in grid), "TEMPO-grid ontbreekt of bevat een ongeldig tempo")
+    starts = [s for s, _ in grid]
+    require(len(starts) == len(set(starts)), "Dubbele TEMPO-ankers op dezelfde positie")
+    index = bisect_right(starts, drop)-1
+    if index+1 < len(grid) and starts[index+1]-drop <= min(tolerance, 0.2*60/grid[index+1][1]):
+        index += 1
+    require(index >= 0, "Laatste drop valt vóór het eerste verifieerbare TEMPO-anker")
+    start, bpm = grid[index]
+    period = 60/bpm
+    beat = start + round((drop-start)/period)*period
+    require(abs(beat-drop) <= min(tolerance, .2*period)+1e-9, "Laatste drop ligt niet op een lokale gridbeat")
+    left = 64
+    for anchor, bpm in grid[index+1:]:
+        # Een anker kan door XML-afronding een paar milliseconden verschoven zijn.
+        phase_error = min(.03, .08*period, .08*60/bpm)
+        if anchor > beat + left*period + phase_error:
+            break
+        intervals = round((anchor-beat)/period)
+        require(0 < intervals <= left and abs(beat+intervals*period-anchor) <= phase_error+1e-9,
+                f"Tempoanker op {anchor:.3f}s onderbreekt de tel; controleer het grid")
+        left -= intervals
+        beat, period = anchor, 60/bpm
+        if not left:
+            break
+    return beat + left*period
+
+def check_duration(track, row, latest):
+    total = seconds(track.attrib["TotalTime"]) if "TotalTime" in track.attrib else None
+    if "duration_s" in row:
+        require(type(row["duration_s"]) in (int,float), "duration_s moet numerieke seconden bevatten")
+        duration = seconds(row["duration_s"])
+        require(not total or abs(duration-total) <= 1, "duration_s en de geëxporteerde trackduur spreken elkaar tegen")
+        require(latest < duration, "D op of voorbij het precieze audio-einde")
+    elif total and total.is_integer() and total-1 <= latest < total+1:
+        raise ValueError("D ligt rond de afgeronde TotalTime; geef precieze duration_s op")
+    else:
+        require(total is not None and total > 0, "Trackduur ontbreekt; geef precieze duration_s op")
+        require(latest < total, "Onvoldoende audio voor D op 64 beats na de laatste drop")
+
+def check_d(row, prior, expected, actual, replace, original, new, tolerance):
+    if 3 not in expected or (3 in prior and 3 not in replace):
+        return
+    explicit = row.get("last_drop_s")
+    if "last_drop_s" in row:
+        require(type(explicit) in (float,int), "last_drop_s moet numerieke seconden bevatten")
+        explicit = seconds(explicit)
+    new_c = 2 in expected and (2 not in prior or 2 in replace)
+    planned_c = expected.get(2) if new_c else (seconds(prior[2]["Start"]) if 2 in prior else None)
+    saved_c = seconds(actual[2]["Start"]) if 2 in actual else None
+    for kind, track, c, d in (("plan",original,planned_c,expected[3]),
+                              ("export",new,saved_c,seconds(actual[3]["Start"]) if 3 in actual else None)):
+        if explicit is not None and new_c:
+            require(c is not None and abs(c-explicit) <= tolerance, f"{kind}: nieuwe C wijkt af van last_drop_s")
+        drop = c if explicit is None or new_c else explicit
+        require(drop is not None and d is not None, f"{kind}: D of het dropanker ontbreekt; gebruik C of last_drop_s")
+        target = after_64(track, drop, tolerance)
+        require(abs(d-target) <= tolerance+1e-9, f"{kind}: D moet 64 beats na de laatste drop op {target:.3f}s liggen; gevonden {d:.3f}s")
+        check_duration(track, row, max(d,target))
+
 def pad_number(label):
     require(isinstance(label, str) and label in ("A","B","C","D"), f"Ongeldige geplande pad {label!r}")
     return ord(label)-ord("A")
@@ -190,6 +262,10 @@ def compare(before_path, after_path, plan, tolerance):
             if expected[slot] != seconds(prior[slot]["Start"]):
                 errors.append(f"{label} pad {chr(65+slot)}: plandoel wijkt af van te behouden originele positie")
         errors.extend(order_errors(prior,expected,actual,replace,label))
+        try:
+            check_d(row, prior, expected, actual, replace, original, new, tolerance)
+        except (ValueError, KeyError) as err:
+            errors.append(f"{label} pad D: {err}")
         for slot, old in prior.items():
             if slot not in replace:
                 if slot not in actual or signature(old, {"Start","End"}) != signature(actual[slot], {"Start","End"}):
