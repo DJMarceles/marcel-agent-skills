@@ -149,7 +149,7 @@ def after_64(track, drop, tolerance):
         beat, period = anchor, 60/bpm
         if not left:
             break
-    return beat + left*period
+    return beat + left*period, min(tolerance, .2*period)
 
 def check_duration(track, row, latest):
     total = seconds(track.attrib["TotalTime"]) if "TotalTime" in track.attrib else None
@@ -178,10 +178,13 @@ def check_d(row, prior, expected, actual, replace, original, new, tolerance):
                               ("export",new,saved_c,seconds(actual[3]["Start"]) if 3 in actual else None)):
         if explicit is not None and new_c:
             require(c is not None and abs(c-explicit) <= tolerance, f"{kind}: nieuwe C wijkt af van last_drop_s")
-        drop = c if explicit is None or new_c else explicit
+        drop = c if explicit is None else explicit
         require(drop is not None and d is not None, f"{kind}: D of het dropanker ontbreekt; gebruik C of last_drop_s")
-        target = after_64(track, drop, tolerance)
-        require(abs(d-target) <= tolerance+1e-9, f"{kind}: D moet 64 beats na de laatste drop op {target:.3f}s liggen; gevonden {d:.3f}s")
+        target, margin = after_64(track, drop, tolerance)
+        if explicit is not None and new_c and c != explicit:
+            c_target, c_margin = after_64(track, c, tolerance)
+            require(abs(c_target-target) <= min(margin,c_margin)+1e-9, f"{kind}: C en last_drop_s wijzen op verschillende gridbeats")
+        require(abs(d-target) <= margin+1e-9, f"{kind}: D moet 64 beats na de laatste drop op {target:.3f}s liggen; gevonden {d:.3f}s")
         check_duration(track, row, max(d,target))
 
 def pad_number(label):
