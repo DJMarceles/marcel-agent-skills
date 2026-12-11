@@ -1,0 +1,43 @@
+# Marcel’s Agent Skills
+
+Herbruikbare werkwijzen voor Claude, Codex en andere AI-assistenten. Je mag deze skills downloaden, installeren en gebruiken, ook bij je eigen dj-werk. Elke skill staat in een eigen map onder `skills/` en volgt het open [Agent Skills-formaat](https://agentskills.io/specification).
+
+## Rekordbox-tracks offline beschikbaar maken
+
+Selecteer een playlist en geef de gewenste tracknummers op. De assistent opent per track het bijbehorende audiobestand via **Show in Finder**, kiest de offline-optie van Dropbox en controleert de status. Je hebt een Mac met rekordbox en Dropbox nodig en een assistent die rekordbox én Finder op die Mac kan bedienen. [Bekijk de skill](skills/rekordbox-offline-tracks/SKILL.md) · [Download de skill voor Claude](https://github.com/DJMarceles/marcel-agent-skills/releases/download/rekordbox-offline-tracks-v1.0.0/rekordbox-offline-tracks.zip)
+
+> Maak tracks 105 tot en met 115 van de open rekordbox-playlist offline beschikbaar via Finder. Controleer of alle elf bestanden lokaal staan.
+
+**For DJs using English menus.** Ask “Make tracks 20 through 28 of my open rekordbox playlist available offline in Dropbox on this Mac.” The skill matches the selected audio file and mix, then verifies each download in Finder.
+
+## Gebruiken in je assistent
+
+**Claude Chat of Cowork.** Download de ZIP via de link hierboven. Open **Customize → Skills → + → Create skill → Upload a skill**, upload de ZIP en zet de skill aan. Kies voor de uitvoering een sessie die de apps op je Mac kan bedienen. [Claude-installatiegids](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+
+**Claude Code en Codex op de Mac.** Onderstaande commando’s koppelen dezelfde skill aan beide assistenten. Voer ze eenmalig uit vanuit de map waarin je deze verzameling wilt bewaren. Heb je de repository al gekloond, begin dan bij `cd marcel-agent-skills`.
+
+```sh
+git clone https://github.com/DJMarceles/marcel-agent-skills.git
+cd marcel-agent-skills
+skill=rekordbox-offline-tracks
+mkdir -p "$HOME/.agents/skills" "$HOME/.claude/skills"
+ln -s "$PWD/skills/$skill" "$HOME/.agents/skills/$skill"
+ln -s "$PWD/skills/$skill" "$HOME/.claude/skills/$skill"
+```
+
+In een nieuwe sessie kun je de skill in Codex oproepen met `$rekordbox-offline-tracks` en in Claude Code met `/rekordbox-offline-tracks`. Een `git pull --ff-only` in de repository werkt beide lokale koppelingen bij. [Codex-skills](https://developers.openai.com/codex/skills/) · [Claude Code-skills](https://code.claude.com/docs/en/skills)
+
+**Andere assistenten.** Importeer de skillmap als je assistent Agent Skills ondersteunt. Je kunt ook het bestand `SKILL.md` als werkinstructie meegeven en de playlist en tracknummers erbij noemen. De computerbediening komt van de assistent.
+
+## Een skill toevoegen
+
+Maak `skills/naam-van-de-skill/SKILL.md`. Gebruik kleine letters, cijfers en koppeltekens voor de mapnaam. Begin het bestand met onderstaande velden en gebruik bij `name` precies de mapnaam. Beschrijf daarna de handelingen en hoe de assistent controleert dat de taak gelukt is.
+
+```yaml
+---
+name: naam-van-de-skill
+description: Beschrijf wat deze skill doet en bij welk verzoek hij past.
+---
+```
+
+Voeg een link naar de nieuwe skill toe aan deze README. Wil je hem ook als Claude-download aanbieden, verpak dan de afzonderlijke skillmap in een ZIP en voeg die toe aan een GitHub-release. In het archief staat `naam-van-de-skill/SKILL.md`. [Anthropic over de ZIP-indeling](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills)
